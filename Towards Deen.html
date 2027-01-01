@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly namaz and habit tracker</title>
+<meta name="claude:search" content="Towards Deen is a namaz and good-habits app with a welcome home page, a weekly tracker with round ticks and a tasbih counter with meanings. It shows gentle reminders for unmarked prayers and can play a soft hum. Black, white and cream design.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5eedc;--card:#fff;--ink:#0a0a0a;--mute:#55514a;--line:#d8cfb8;--go:#0a0a0a;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#161512;--ink:#f7f0dd;--mute:#bdb6a4;--line:#454136;--go:#f3e9cf;--on:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#161512;--ink:#f7f0dd;--mute:#bdb6a4;--line:#454136;--go:#f3e9cf;--on:#000;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Outfit,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 8px}
+h1{margin:0;font-size:24px}
+p{margin:4px 0 14px;color:var(--mute)}
+#chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px;text-align:center;font-size:12px}
+.col{height:90px;display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line)}
+.col i{display:block;width:100%;background:var(--go)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card)}
+th,td{border:1px solid var(--line);padding:0;text-align:center;height:38px;font-size:13px}
+th:first-child,td:first-child{width:34%;text-align:left;padding:4px 6px;overflow-wrap:anywhere}
+.sec th{background:var(--go);color:var(--on);text-align:left;padding:0 8px}
+.today{outline:2px solid var(--go);outline-offset:-2px}
+button,input{font:inherit;color:inherit}
+#edit{float:right;margin:0 0 8px 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}#edit[aria-pressed=true]{background:var(--go);color:var(--on)}
+td input{width:100%;padding:4px;border:1px solid var(--go);background:var(--card)}
+td button{width:100%;height:37px;border:0;background:none;cursor:pointer}
+td button[aria-pressed=true]{background:var(--go);color:var(--on);font-weight:700}
+td .del{width:auto;height:auto;padding:0 4px;color:var(--mute)}
+form{display:flex;gap:8px;margin-top:14px}
+form input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+form button{padding:0 16px;border:0;border-radius:8px;background:var(--go);color:var(--on)}
+h1{font-size:28px;font-weight:800;clear:both}
+#stats{display:flex;gap:8px;margin-bottom:14px}#stats div{flex:1;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center}#stats b{display:block;font-size:22px}
+.col{border-radius:12px;overflow:hidden}.col i{background:var(--go);transition:height .3s}
+table{border-radius:14px;overflow:hidden}.sec th{font-weight:800}#edit,form input,form button{border-radius:99px}
+td button[data-v=j]{background:var(--go);color:var(--on);box-shadow:inset 0 0 0 3px var(--line)}td button[aria-pressed=true][data-v=q]{background:var(--line);color:var(--ink)}
+textarea{width:100%;min-height:70px;margin-top:14px;padding:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:inherit;font:inherit}
+h2{font-size:18px;margin:20px 0 0}textarea{min-height:52px;margin-top:8px}
+.goal{display:flex;gap:10px;align-items:center;margin-top:8px}.goal input[type=text]{flex:1;min-width:0;padding:10px 14px;border:2px solid var(--line);border-radius:99px;background:var(--card)}.goal input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--go)}
+td input.min{padding:0;border:0;text-align:center;background:none;height:37px}
+body{font-size:18px}main{padding:20px 6px}section[hidden]{display:none}
+th,td{height:48px;font-size:15px}th:first-child,td:first-child{font-size:15px}
+td button{display:block;margin:auto;width:30px;height:30px;padding:0;border:2px solid var(--mute);border-radius:50%}
+td .del{display:inline;border:0}td input.min{height:46px}
+.big{display:block;width:100%;margin-top:12px;padding:16px;border:2px solid var(--go);border-radius:99px;background:var(--go);color:var(--on);font-size:20px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.alt{background:var(--card);color:var(--ink)}
+#hero{text-align:center;padding:28px 0 8px}#hero .moon{font-size:72px}#hero h1{font-size:34px}
+#warn{margin-top:14px;padding:16px;border:3px solid var(--ink);border-radius:18px;background:var(--card);font-weight:600}
+.card{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--card);text-align:center}
+.card b{display:block;font-size:24px}.card p{margin:6px 0}
+.card button{width:96px;height:96px;border-radius:50%;border:4px solid var(--go);background:none;font-size:24px;font-weight:800;cursor:pointer}
+.card button.full{background:var(--go);color:var(--on)}
+#bar{position:sticky;top:env(safe-area-inset-top,0);z-index:5;display:flex;gap:8px;justify-content:flex-end;padding:4px 0;background:var(--bg)}
+#bar button{min-width:48px;height:40px;border:2px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer}
+main{padding:8px 6px}#tracker .big,#tasbih .big{padding:8px;font-size:16px;margin-top:0}
+h1{font-size:23px;margin-top:8px}h2{font-size:17px;margin-top:12px}p{margin:2px 0 8px}
+#stats{margin-bottom:8px}#stats div{padding:4px;font-size:13px}#stats b{font-size:18px}.col{height:44px}#chart{margin-bottom:8px}
+th,td{height:36px}td button{width:28px;height:28px}td input.min{height:34px}
+#dhikr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{margin:0;padding:8px;display:flex;flex-direction:column;font-size:13px;border-radius:16px}.card b{font-size:16px}.card p{margin:3px 0}.card button{width:60px;height:60px;margin:auto auto 0;font-size:17px}
+summary{font-weight:600;margin-top:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div id="bar"><button id="zo" aria-label="Zoom out">A−</button><button id="zi" aria-label="Zoom in">A+</button><button id="music" aria-pressed="false" aria-label="Sound">🔇</button></div>
+<section id="home">
+<div id="hero"><div class="moon">🌙</div><h1>Towards Deen</h1><p><b>Assalamu alaikum</b></p><p>Welcome. Take a breath, and let’s make today count.</p></div>
+<div id="warn" role="status"></div>
+<a class="big" href="#tracker">Open my tracker</a>
+<a class="big alt" href="#tasbih">Tasbih and istighfar</a>
+</section>
+<section id="tasbih" hidden>
+<a class="big alt" href="#home">Home</a>
+<h1>Tasbih, 10 times each</h1><p>Say it, then tap the circle.</p>
+<div id="dhikr"></div>
+</section>
+<section id="tracker" hidden>
+<a class="big alt" href="#home">Home</a>
+<button id="edit" aria-pressed="false">✏️ Edit tasks</button>
+<h1>Your week, your glow-up ✨</h1>
+<p id="sum"></p>
+<div id="stats"></div>
+<div id="chart"></div>
+<p>Namaz: tap to cycle ✓ on time, J jama’ah, Q qaza, empty.</p>
+<table><thead><tr id="head"><th>Task</th></tr></thead><tbody id="body"></tbody></table>
+<form id="f"><input id="t" placeholder="Add a good habit" aria-label="New habit" autocomplete="off"><button>Add</button></form>
+<details><summary>My 3 goals this week 🎯</summary><div id="goals"></div>
+</details>
+<details><summary>Today’s journal 📝</summary>
+<textarea id="j0" placeholder="One win" aria-label="One win"></textarea>
+<textarea id="j1" placeholder="One lesson" aria-label="One lesson"></textarea>
+<textarea id="j2" placeholder="Grateful for 🤍" aria-label="Grateful for"></textarea></details>
+<p id="hist"></p>
+</section>
+</main>
+<script>
+const KEY='weekly',DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const NAMAZ=['Fajr','Zuhr / Jumu’ah','Asr','Maghrib','Isha'];
+const week=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toDateString()};
+let s={week:week(),habits:['Read Quran','Morning and evening adhkar','Exercise or walk','Read 10 pages','Drink enough water','Help someone','Sleep early'],done:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)s=v;else{const o=JSON.parse(localStorage.getItem('checklist'));if(o)o.tasks.forEach(x=>s.habits.push(x.name))}}catch(e){}
+if(!s.v2){['Tahajjud 🌙','Surah Mulk','Tasbih','Sadaqah'].forEach(x=>{if(!s.habits.includes(x))s.habits.push(x)});s.v2=true}
+s.full=s.full||{};s.history=s.history||[];s.note=s.note||'';
+if(!s.v3){['Slept 7+ hours 😴','Skincare 🧴','Less screen time 📵','No extra spending 💸'].forEach(x=>{if(!s.habits.includes(x))s.habits.push(x)});s.v3=true}
+s.mood=s.mood||{};s.min=s.min||{};s.journal=s.journal||{};s.goals=s.goals||[0,1,2].map(()=>({t:'',d:false}));
+if(s.note){const k=new Date().toDateString();s.journal[k]=s.journal[k]||['','',s.note];s.note=''}
+const MOODS=['','😄','🙂','😐','😔','😴'];
+s.start=s.start||new Date().toDateString();
+const dateOf=i=>{const d=new Date(s.week);d.setDate(d.getDate()+i);return d.toDateString()};
+function streak(){const d=new Date();let n=0;if(!s.full[d.toDateString()])d.setDate(d.getDate()-1);while(s.full[d.toDateString()]){n++;d.setDate(d.getDate()-1)}return n}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+s.namaz=s.namaz||[...NAMAZ];let editing=false;
+function rename(list,i,v){
+  v=v.trim();const old=list[i];
+  if(v&&![...s.namaz,...s.habits].includes(v)){list[i]=v;DAYS.forEach((d,j)=>{if(s.done[j+'|'+old]){s.done[j+'|'+v]=true;delete s.done[j+'|'+old]}});save()}
+}
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+DAYS.forEach(d=>head.append(el('th',d)));
+function draw(){
+  if(s.week!==week()){
+    const names=[...s.namaz,...s.habits],hit=Object.keys(s.done).filter(k=>s.done[k]&&names.includes(k.slice(2))).length;
+    s.history=[{week:s.week,p:Math.round(hit/(names.length*7)*100)},...s.history].slice(0,8);s.week=week();s.done={};s.mood={};s.min={};s.goals.forEach(g=>g.d=false);save()}
+  const today=(new Date().getDay()+6)%7,all=[...s.namaz,...s.habits];
+  body.textContent='';
+  [...head.children].forEach((h,i)=>h.className=i===today+1?'today':'');
+  const section=n=>{const r=body.insertRow();r.className='sec';const h=el('th',n);h.colSpan=8;r.append(h)};
+  const row=(name,hi,list,li)=>{
+    const r=body.insertRow(),first=r.insertCell();if(editing){const inp=el('input');inp.value=name;inp.setAttribute('aria-label','Edit '+name);inp.onchange=()=>{rename(list,li,inp.value);draw()};first.append(inp)}else first.textContent=name;
+    if(editing&&hi>=0){const d=el('button','×');d.className='del';d.setAttribute('aria-label','Remove '+name);d.onclick=()=>{s.habits.splice(hi,1);save();draw()};first.append(d)}
+    DAYS.forEach((day,i)=>{
+      const k=i+'|'+name,c=r.insertCell(),v=s.done[k],b=el('button',v==='j'?'J':v==='q'?'Q':v?'✓':hi<0&&i<today&&new Date(dateOf(i))>=new Date(s.start)?'!':'');if(v)b.dataset.v=v;
+      if(i===today)c.className='today';
+      b.setAttribute('aria-pressed',!!s.done[k]);b.setAttribute('aria-label',name+' '+day);
+      b.onclick=()=>{s.done[k]=hi<0?(!v?true:v===true?'j':v==='j'?'q':false):!v;save();draw()};c.append(b);
+    });
+  };
+  section('Namaz');s.namaz.forEach((n,i)=>row(n,-1,s.namaz,i));
+  section('Good habits');s.habits.forEach((n,i)=>row(n,i,s.habits,i));
+  section('Self');
+  const extra=(name,make)=>{const r=body.insertRow();r.insertCell().textContent=name;DAYS.forEach((d,i)=>{const c=r.insertCell();if(i===today)c.className='today';const e=make(i);e.setAttribute('aria-label',name+' '+d);c.append(e)})};
+  extra('Mood',i=>{const b=el('button',s.mood[i]||'');b.onclick=()=>{s.mood[i]=MOODS[(MOODS.indexOf(s.mood[i]||'')+1)%MOODS.length];save();draw()};return b});
+  extra('Skill time (min)',i=>{const n=el('input');n.className='min';n.inputMode='numeric';n.value=s.min[i]||'';n.oninput=()=>{s.min[i]=n.value.replace(/\D/g,'');save();};return n});
+  goals.textContent='';s.goals.forEach((g,i)=>{const w=el('div'),c=el('input'),t=el('input');w.className='goal';c.type='checkbox';c.checked=g.d;c.setAttribute('aria-label','Goal '+(i+1)+' done');c.onchange=()=>{g.d=c.checked;save();};t.type='text';t.value=g.t;t.placeholder='Goal '+(i+1);t.oninput=()=>{g.t=t.value;save()};w.append(c,t);goals.append(w)});
+  const day=new Date().toDateString();[j0,j1,j2].forEach((x,i)=>{x.value=(s.journal[day]||[])[i]||'';x.oninput=()=>{(s.journal[day]=s.journal[day]||['','',''])[i]=x.value;save()}});
+  chart.textContent='';
+  DAYS.forEach((day,i)=>{
+    const p=Math.round(all.filter(n=>s.done[i+'|'+n]).length/all.length*100),w=el('div'),c=el('div'),bar=el('i');
+    c.className='col';bar.style.height=p+'%';c.append(bar);w.append(c,el('div',day),el('div',p+'%'));chart.append(w);
+  });
+  DAYS.forEach((d,i)=>{const ok=s.namaz.every(x=>{const v=s.done[i+'|'+x];return v&&v!=='q'});if(ok)s.full[dateOf(i)]=true;else delete s.full[dateOf(i)]});save();
+  const got=all.filter(x=>s.done[today+'|'+x]).length,pc=Math.round(got/all.length*100);
+  stats.textContent='';[['🔥 '+streak(),'day namaz streak'],[pc+'%','done today'],[pc===100?'🏆':pc>=50?'💪':'🌱',pc===100?'ate, no crumbs':pc>=50?'you’re cooking':'start small']].forEach(([a,b])=>{const d=el('div');d.append(el('b',a),el('span',b));stats.append(d)});
+  hist.textContent=s.history.length?'Past weeks: '+s.history.map(h=>h.week.slice(4,10)+' · '+h.p+'%').join(', '):'Past weeks will show up here.';
+  const n=s.namaz.filter(x=>s.done[today+'|'+x]).length;
+  sum.textContent='Assalamu alaikum 🤍 '+n+' of 5 namaz today. Every small step counts.';
+}
+edit.onclick=()=>{editing=!editing;edit.textContent=editing?'✓ Finish editing':'✏️ Edit tasks';edit.setAttribute('aria-pressed',editing);draw()};
+f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(v&&![...s.namaz,...s.habits].includes(v)){s.habits.push(v);save();draw()}t.value=''};
+document.addEventListener('visibilitychange',()=>{if(!editing&&!document.hidden)draw()});
+draw();
+const DHIKR=[
+['SubhanAllah','Glory be to Allah','With Alhamdulillah, it fills what is between the heavens and the earth. (Muslim)'],
+['Alhamdulillah','All praise is for Allah','It fills the scale of good deeds. (Muslim)'],
+['Allahu Akbar','Allah is the Greatest','One of the four words most beloved to Allah. (Muslim)'],
+['La ilaha illallah','There is no god but Allah','The best remembrance of Allah. (Tirmidhi)'],
+['Astaghfirullah','I seek forgiveness from Allah','Seeking forgiveness brings Allah’s mercy and provision. (Quran 71:10–12)'],
+['SubhanAllahil Azim wa bihamdihi','Glory and praise be to Allah, the Magnificent','A palm tree is planted for you in Paradise. (Tirmidhi)'],
+['Allahumma salli ‘ala Muhammad','O Allah, send blessings on Muhammad ﷺ','For one salawat, Allah sends ten blessings on you. (Muslim)'],
+['La hawla wa la quwwata illa billah','There is no power or strength except with Allah','A treasure from the treasures of Paradise. (Bukhari)']];
+function drawDhikr(){
+  const d=new Date().toDateString();if(!s.tas||s.tas.day!==d)s.tas={day:d,n:[]};
+  dhikr.textContent='';DHIKR.forEach(([a,m,w],i)=>{const c=el('div'),n=s.tas.n[i]||0,b=el('button',n+'/10');c.className='card';if(n===10)b.className='full';b.setAttribute('aria-label','Count '+a);
+    b.onclick=()=>{s.tas.n[i]=Math.min(10,(s.tas.n[i]||0)+1);save();drawDhikr()};
+    c.append(el('b',a),el('p','Meaning: '+m),el('p',w),b);dhikr.append(c)});
+}
+function route(){
+  const v=['tracker','tasbih'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  ['home','tracker','tasbih'].forEach(id=>document.getElementById(id).hidden=id!==v);
+  draw();drawDhikr();
+  const t=(new Date().getDay()+6)%7,left=s.namaz.filter(x=>!s.done[t+'|'+x]);
+  warn.textContent=left.length?'(!) Not marked yet today: '+left.join(', ')+'. Please don’t miss your namaz. If one has passed, pray it as soon as you can.':'MashaAllah, all five are marked today 🤍';
+  scrollTo(0,0);
+}
+let ac,on=false,timer;
+function note_(f){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1.5);g.gain.linearRampToValueAtTime(0,t+4.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+4.6)}
+music.onclick=()=>{
+  on=!on;music.textContent=on?'🔊':'🔇';music.setAttribute('aria-pressed',on);clearInterval(timer);
+  if(!on){ac.close();return}
+  ac=new AudioContext();let i=0;const T=[261.6,329.6,392,329.6,293.7,349.2],play=()=>note_(T[i++%T.length]);play();timer=setInterval(play,3000);
+};
+addEventListener('hashchange',route);route();
+let z=1;try{z=+localStorage.getItem('zoom')||1}catch(e){}
+const zoom=d=>{z=Math.min(1.6,Math.max(.7,z+d));document.querySelector('main').style.zoom=z;try{localStorage.setItem('zoom',z)}catch(e){}};
+zi.onclick=()=>zoom(.1);zo.onclick=()=>zoom(-.1);zoom(0);
+addEventListener('click',e=>{if(!on&&e.target!==music)music.click()},{capture:true,once:true});
+</script>
+</body>
+</html>
